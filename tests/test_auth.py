@@ -173,6 +173,7 @@ async def test_fetch_oidc_configuration() -> None:
     mock_get.assert_called_once()
     assert config["token_endpoint"] == sample["token_endpoint"]
     assert auth.oidc_config == sample
+    await auth.close()
 
 
 def test_build_authorization_url_contains_pkce_params() -> None:
