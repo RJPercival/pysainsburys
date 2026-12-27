@@ -344,6 +344,8 @@ async def test_send_refresh_request_raises_when_refresh_token_rejected() -> None
         refresh_token="stale-refresh",
         cookies={},
     )
+    # Skip network discovery in this isolated refresh rejection test.
+    auth.oidc_config = {}
     auth.next_refresh = datetime.now(UTC) - timedelta(hours=1)
 
     mock_response = AsyncMock()
@@ -373,6 +375,8 @@ async def test_send_request_raises_when_refresh_token_rejected() -> None:
         wc_auth_token="682092082%2Ctrusted",
         cookies={},
     )
+    # Skip network discovery in this isolated refresh rejection test.
+    auth.oidc_config = {}
     auth.next_refresh = datetime.now(UTC) - timedelta(hours=1)
 
     mock_response = AsyncMock()
