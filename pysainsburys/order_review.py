@@ -1,0 +1,87 @@
+"""Read-only facts about an existing order. Never proof of payment or permission."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+
+def _card_label(payment: object) -> str | None:
+    if not isinstance(payment, dict):
+        return None
+    masked = payment.get("masked_card_number")
+    if not isinstance(masked, str):
+        return None
+    match = re.fullmatch(r"[*•]{4,20}([0-9]{4})", masked)
+    if not match:
+        return None
+    network = payment.get("card_network")
+    known = ("Visa", "Visa Debit", "Mastercard", "Mastercard Debit", "American Express")
+    return f"{network if network in known else 'Card'} ending {match[1]}"
+
+
+def _deadline(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        stamp = datetime.fromisoformat(value)
+        return stamp.astimezone(UTC) if stamp.tzinfo else None
+    except (ValueError, OverflowError):
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class OrderReview:
+    """Snapshot for display. An open cutoff alone cannot establish eligibility."""
+
+    order_id: str
+    cutoff_time: datetime | None
+    is_cutoff: bool | None
+    is_in_amend_mode: bool | None
+    card_label: str | None = field(repr=False)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any], *, expected_id: str) -> OrderReview:
+        """Project only the requested order. Keep missing or invalid flags unknown."""
+        ids = [data[k] for k in ("order_uid", "order_id") if data.get(k) is not None]
+        if not expected_id or not ids or any(str(uid) != expected_id for uid in ids):
+            raise ValueError("The requested order could not be verified.")
+        cutoff = data.get("is_cutoff")
+        amending = data.get("is_in_amend_mode")
+        return cls(
+            order_id=expected_id,
+            cutoff_time=_deadline(data.get("cutoff_time")),
+            is_cutoff=cutoff if isinstance(cutoff, bool) else None,
+            is_in_amend_mode=amending if isinstance(amending, bool) else None,
+            card_label=_card_label(data.get("payment")),
+        )
+
+    def with_status(self, current: OrderReview) -> OrderReview:
+        """Use the earlier deadline and never reopen a closed order."""
+        if self.order_id != current.order_id:
+            raise ValueError("Order status mismatch.")
+        deadlines = [t for t in (self.cutoff_time, current.cutoff_time) if t]
+        cutoff = current.is_cutoff if current.is_cutoff is not None else self.is_cutoff
+        return OrderReview(
+            order_id=self.order_id,
+            cutoff_time=min(deadlines, default=None),
+            is_cutoff=True if self.is_cutoff else cutoff,
+            is_in_amend_mode=(
+                current.is_in_amend_mode
+                if current.is_in_amend_mode is not None
+                else self.is_in_amend_mode
+            ),
+            card_label=self.card_label,
+        )
+
+    def cutoff_passed(self, *, now: datetime) -> bool | None:
+        """Report a closed window on either signal, an open one only on agreement."""
+        if now.utcoffset() is None:
+            raise ValueError("An aware observation time is required.")
+        if self.is_cutoff is True or (self.cutoff_time and self.cutoff_time <= now):
+            return True
+        if self.is_cutoff is False and self.cutoff_time:
+            return False
+        return None
