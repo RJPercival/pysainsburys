@@ -126,6 +126,25 @@ orders = await customer.orders.fetch()
 status = await customer.orders.latest.status()
 ```
 
+### Review an existing order
+
+Use the account’s order ID to read amendment information without starting an
+amendment. The client may also fetch the active status when details are missing.
+It ignores status for another order.
+
+```python
+from datetime import UTC, datetime
+
+review = await customer.orders[order_id].review()
+closed = review.cutoff_passed(now=datetime.now(UTC))
+```
+
+A result of `None` means the deadline is uncertain. A result of `False` does
+not guarantee eligibility. `review.is_in_amend_mode` describes an existing
+session and may also be unknown. `review.card_label` is optional and comes only
+from a masked card on that order. It cannot establish a preferred card, payment
+success or authority to charge.
+
 ## Stores
 
 ```python
