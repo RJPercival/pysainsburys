@@ -1,7 +1,7 @@
 site_name: Sainsburys API
-site_description: A async integration API for Sainsburys
+site_description: Async grocery client maintained for Weekly
 site_author: Jordan Harvey
-repo_url: https://github.com/pantherale0/pysainsburys
+repo_url: https://github.com/RJPercival/pysainsburys
 repo_name: pysainsburys
 docs_dir: docs
 site_dir: site

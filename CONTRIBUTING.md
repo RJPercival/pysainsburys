@@ -8,7 +8,7 @@ You can contribute in many ways:
 
 ### Report Bugs
 
-Report bugs to [our issue page][gh-issues]. If you are reporting a bug, please include:
+Use a fork pull request for changes to this client. Omit personal and account information. If you are reporting a bug, please include:
 
 - Your operating system name and version.
 - Any details about your local setup that might be helpful in troubleshooting.
@@ -24,11 +24,11 @@ Look through the GitHub issues for features. Anything tagged with "enhancement" 
 
 ### Write Documentation
 
-Sainsburys API could always use more documentation, whether as part of the official Sainsburys API docs, in docstrings, or even on the web in blog posts, articles, and such.
+Sainsburys API could always use more documentation, whether as part of the client documentation, in docstrings, or even on the web in blog posts, articles, and such.
 
 ### Submit Feedback
 
-The best way to send feedback [our issue page][gh-issues] on GitHub. If you are proposing a feature:
+Discuss changes on a fork pull request. If you are proposing a feature:
 
 - Explain in detail how it would work.
 - Keep the scope as narrow as possible, to make it easier to implement.
@@ -38,18 +38,18 @@ The best way to send feedback [our issue page][gh-issues] on GitHub. If you are 
 
 Ready to contribute? Here's how to set yourself up for local development.
 
-1. Fork the repo on GitHub.
+1. Start from [the Weekly fork](https://github.com/RJPercival/pysainsburys).
 
 2. Clone your fork locally:
 
    ```shell
-   $ git clone git@github.com:your_name_here/pysainsburys.git
+   $ git clone git@github.com:RJPercival/pysainsburys.git
    ```
 
 3. Install the project dependencies with [uv](https://docs.astral.sh/uv/):
 
    ```shell
-   $ uv sync
+   $ uv sync --frozen
    ```
 
 4. Create a branch for local development:
@@ -91,7 +91,7 @@ Ready to contribute? Here's how to set yourself up for local development.
 8. Submit a pull request through the GitHub website or using the GitHub CLI (if you have it installed):
 
    ```shell
-   $ gh pr create --fill
+   $ gh pr create --repo RJPercival/pysainsburys --base main --fill
    ```
 
 ## Pull Request Guidelines
@@ -117,13 +117,6 @@ $ uv sync --group docs
 $ uv run mkdocs serve
 ```
 
-## Making a new release
+## Upstream and publishing
 
-Releases are managed with [Release Drafter](https://github.com/release-drafter/release-drafter). When changes are merged to `main`, a draft release is updated automatically based on PR labels. To publish:
-
-1. Review the draft release on GitHub.
-2. Publish the release — this triggers the `release` workflow to publish to PyPI.
-
-Ensure [trusted publishing](https://docs.pypi.org/trusted-publishers/) is configured for the project on PyPI.
-
-[gh-issues]: https://github.com/pantherale0/pysainsburys/issues
+Keep upstream synchronisation separate from feature changes. Compare with [pantherale0/pysainsburys](https://github.com/pantherale0/pysainsburys) and bring updates into a review branch. Review workflows, agent instructions and credentials handling before merging. Upstream maintains PyPI releases. This fork consumes reviewed commits.

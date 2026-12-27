@@ -1,23 +1,17 @@
 # Installation
 
-Install Sainsburys API from PyPI:
+## Weekly fork
+
+Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-pip install pysainsburys
-```
-
-Or with [uv](https://docs.astral.sh/uv/):
-
-```bash
-uv add pysainsburys
-```
-
-## Development Installation
-
-Clone the repository and install in editable mode:
-
-```bash
-git clone https://github.com/pantherale0/pysainsburys.git
+git clone https://github.com/RJPercival/pysainsburys.git
 cd pysainsburys
-uv sync
+uv sync --frozen
 ```
+
+Applications should pin a reviewed commit from this fork for reproducibility.
+
+## Upstream release
+
+`pip install pysainsburys` installs the upstream distribution from PyPI. It may lack fork changes.

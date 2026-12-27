@@ -2,11 +2,7 @@
 
 ## Install
 
-```bash
-pip install pysainsburys
-# or, from a checkout:
-uv sync
-```
+Follow the [installation guide](installation.md) and run the examples from the fork’s environment.
 
 ## Search products (no login)
 

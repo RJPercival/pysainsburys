@@ -1,55 +1,12 @@
-# Sainsburys API
+# pysainsburys for Weekly
 
-<p align="center">
-  <a href="https://github.com/pantherale0/pysainsburys/actions/workflows/test.yml?query=branch%3Amain">
-    <img src="https://img.shields.io/github/actions/workflow/status/pantherale0/pysainsburys/test.yml?branch=main&label=Tests&logo=github&style=flat-square" alt="Tests Status" >
-  </a>
-  <a href="https://github.com/pantherale0/pysainsburys/actions/workflows/checks.yml?query=branch%3Amain">
-    <img src="https://img.shields.io/github/actions/workflow/status/pantherale0/pysainsburys/checks.yml?branch=main&label=Checks&logo=github&style=flat-square" alt="Checks Status" >
-  </a>
-  <a href="https://pantherale0.github.io/pysainsburys">
-    <img src="https://img.shields.io/github/pages?url=https%3A%2F%2Fpantherale0.github.io%2Fpysainsburys%2F&style=flat-square&logo=github&logoColor=fff&label=Docs" alt="Documentation Status">
-  </a>
-  <a href="https://codecov.io/gh/pantherale0/pysainsburys">
-    <img src="https://img.shields.io/codecov/c/github/pantherale0/pysainsburys.svg?logo=codecov&logoColor=fff&style=flat-square" alt="Test coverage percentage">
-  </a>
-</p>
-<p align="center">
-  <a href="https://github.com/astral-sh/uv">
-    <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="uv">
-  </a>
-  <a href="https://github.com/astral-sh/ruff">
-    <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff">
-  </a>
-  <a href="https://github.com/j178/prek">
-    <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/master/docs/assets/badge-v0.json" alt="prek">
-  </a>
-</p>
-<p align="center">
-  <a href="https://pypi.org/project/pysainsburys/">
-    <img src="https://img.shields.io/pypi/v/pysainsburys.svg?logo=python&logoColor=fff&style=flat-square" alt="PyPI Version">
-  </a>
-  <img src="https://img.shields.io/pypi/pyversions/pysainsburys.svg?style=flat-square&logo=python&amp;logoColor=fff" alt="Supported Python versions">
-  <img src="https://img.shields.io/pypi/l/pysainsburys.svg?style=flat-square" alt="License">
-</p>
+This fork of [Jordan Harvey’s pysainsburys](https://github.com/pantherale0/pysainsburys) maintains the async Python client used by Weekly. It is an unofficial integration. The package name and import path remain `pysainsburys`. The [Apache 2.0 licence](LICENSE) and original credits apply.
 
----
+## Development
 
-**Documentation**: <a href="https://pantherale0.github.io/pysainsburys" target="_blank">https://pantherale0.github.io/pysainsburys</a>
+Use Python 3.11 or later. Follow the [installation guide](docs/getting-started/installation.md) for this fork and the [contribution guide](CONTRIBUTING.md) for checks and pull requests. See the [API overview](docs/api/reference.md) and [usage examples](docs/user-guide/basic-usage.md).
 
-**Source Code**: <a href="https://github.com/pantherale0/pysainsburys" target="_blank">https://github.com/pantherale0/pysainsburys</a>
-
----
-
-A async integration API for Sainsburys
-
-## Installation
-
-Install this via pip (or your favourite package manager):
-
-`pip install pysainsburys`
-
-This integration layer uses the **http** protocol (aiohttp).
+The [PyPI distribution](https://pypi.org/project/pysainsburys/) and [published documentation](https://pantherale0.github.io/pysainsburys/) track upstream. Pin a reviewed fork commit for applications that need fork changes.
 
 ## Contributors ✨
 

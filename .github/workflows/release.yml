@@ -7,6 +7,7 @@ on:
 
 jobs:
   pypi-publish:
+    if: github.repository == 'pantherale0/pysainsburys'
     name: Publish to PyPI
     runs-on: ubuntu-latest
     environment:
@@ -41,7 +42,7 @@ jobs:
   create-release-branch:
     name: Create Release Branch
     runs-on: ubuntu-latest
-    if: github.event.release.prerelease == false && endsWith(github.event.release.tag_name, '.0')
+    if: github.repository == 'pantherale0/pysainsburys' && github.event.release.prerelease == false && endsWith(github.event.release.tag_name, '.0')
     permissions:
       contents: write
 
@@ -67,7 +68,7 @@ jobs:
   update-release-branch:
     name: Update Release Branch
     runs-on: ubuntu-latest
-    if: github.event.release.prerelease == false && !endsWith(github.event.release.tag_name, '.0')
+    if: github.repository == 'pantherale0/pysainsburys' && github.event.release.prerelease == false && !endsWith(github.event.release.tag_name, '.0')
     permissions:
       contents: write
 

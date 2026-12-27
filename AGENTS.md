@@ -1,77 +1,30 @@
-# AGENTS.md
+# Working on the Weekly fork
 
-This file provides guidance to AI coding agents when working with code in this
-repository.
+This repository extends [pantherale0/pysainsburys](https://github.com/pantherale0/pysainsburys) for Weekly. Target `RJPercival/pysainsburys` for branches and pull requests. Retain the Apache 2.0 licence, contributor history and upstream attribution. Review upstream changes in a separate branch before merging.
 
-## Agent skills
+## Code map
 
-Skills for specialized workflows live in `.agents/skills/` (from
-[AG Kit](https://github.com/vudovn/ag-kit)) plus a project-specific skill at
-`.agents/skills/pysainsburys/`.
+- `pysainsburys/__init__.py` exposes the async `Sainsburys` client.
+- `auth.py` owns sessions and authentication. `api.py` dispatches the endpoints defined in `const.py`.
+- Customer resources in `orders.py`, `basket.py`, `slots.py`, `favourites.py` and `nectar.py` use the typed models under `models/`. Keep account-specific UI and shopping policy in Weekly.
+- Put tests in `tests/` and update `docs/` when behaviour changes.
 
-| Tool | How skills are loaded |
-| --- | --- |
-| Cursor | `.cursor/skills/` (bridged from `.agents/skills/`) |
-| Claude Code | `CLAUDE.md` and `.agents/skills/*/SKILL.md` |
-| VS Code / Copilot | `.github/copilot-instructions.md` |
-| Codex / Grok / others | This file and `.agents/skills/*/SKILL.md` |
+## Boundaries
 
-After updating AG Kit, re-run `python3 scripts/install_agent_skills.py` to
-refresh Cursor skill links.
+- Use offline fixtures and mocked transport for tests. Never commit account data, credentials, captured traffic or payment details. Never use a live order to test a write.
+- Keep order reads separate from amendments, checkout and payment. A missing flag means unknown. Validate identity and handle ambiguous outcomes without replaying writes.
+- Treat changes to workflows, dependencies and helper scripts as code requiring review. No external agent toolkit is required.
 
-## Project overview
+## Checks
 
-**Sainsburys API** — A async integration API for Sainsburys
+Use Python 3.11 or later. Run these from the repository root.
 
-Async Python integration library using the **http** protocol.
-Package name: `pysainsburys`.
-
-## Development commands
-
-```bash
-uv sync
-uv run pytest
-uv run pytest tests/test_client.py::test_name
-prek run -a
-ruff check --fix .
-ruff format .
+```sh
+uv sync --frozen
+uv run --frozen pytest
+uv run --frozen mypy pysainsburys
+uvx ruff@0.16.5 check pysainsburys tests
+uvx ruff@0.16.5 format --check pysainsburys tests
 ```
 
-```bash
-uv sync --group docs
-uv run mkdocs serve
-uv run mkdocs build --strict
-```
-
-## Architecture
-
-- `pysainsburys/client.py` — high-level async `Client`
-- `pysainsburys/adapter.py` — `http` adapter implementation
-- `pysainsburys/config.py` — `Config` and `COMM_PROTOCOL`
-- `tests/` — pytest suite (Sybil doctests via `conftest.py`)
-
-## Conventions
-
-- Follow [conventional commits](https://www.conventionalcommits.org)
-- Ruff for lint/format; mypy configured in `pyproject.toml`
-- pytest-asyncio for async tests
-- Keep transport logic in `adapter.py`; expose behavior through `Client`
-
-## Useful AG Kit skills
-
-Browse `.agents/skills/` or invoke by name, for example:
-
-- `python-patterns` — Python and async conventions
-- `testing-patterns` — pytest strategies
-- `clean-code` — readability and maintainability
-- `systematic-debugging` — root-cause analysis
-- `verify-changes` — prove changes by running checks
-- `pysainsburys` — this project's layout and commands
-
-Install or update AG Kit skills:
-
-```bash
-npx @vudovn/ag-kit init    # first install
-npx @vudovn/ag-kit update    # safe merge update
-python3 scripts/install_agent_skills.py
-```
+For documentation, run `uv sync --frozen --group docs` then `uv run --frozen --group docs mkdocs build --strict`. Use conventional commits and distinguish mocked checks from any live verification.

@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   update_release_draft:
+    if: github.repository == 'pantherale0/pysainsburys'
     permissions:
       contents: write
       pull-requests: write

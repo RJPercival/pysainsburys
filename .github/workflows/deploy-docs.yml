@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   build_mkdocs:
+    if: github.repository == 'pantherale0/pysainsburys'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -38,6 +39,7 @@ jobs:
         run: uv run mkdocs gh-deploy --config-file mkdocs.yml --force
 
   deploy_mkdocs:
+    if: github.repository == 'pantherale0/pysainsburys'
     needs: build_mkdocs
     environment:
       name: github-pages

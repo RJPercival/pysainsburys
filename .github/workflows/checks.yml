@@ -15,24 +15,18 @@ jobs:
     name: Lint and Format
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref || github.ref }}
+          persist-credentials: false
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
 
-      - uses: j178/prek-action@v3.1.2
-        id: prek
-        continue-on-error: true
+      - name: Check formatting and lint
+        run: |
+          uvx ruff@0.16.5 check pysainsburys tests
+          uvx ruff@0.16.5 format --check pysainsburys tests
 
-      - uses: pre-commit-ci/lite-action@v1.2.0
-        if: always()
-        with:
-          msg: "chore: auto-fix from pre-commit hooks"
-
-      - name: Fail if hooks failed
-        if: steps.prek.outcome == 'failure'
-        run: exit 1
-
+      - name: Type-check the client
+        run: uv run --frozen mypy pysainsburys
