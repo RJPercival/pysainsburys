@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from .models.order import OrderList, OrderStatus, OrderSummary
+from .order_review import OrderReview
 
 if TYPE_CHECKING:
     from .api import API
@@ -35,6 +37,33 @@ class OrderHandle:
             raise TypeError(msg)
         self._summary = OrderSummary.from_dict(response)
         return self._summary
+
+    async def review(self) -> OrderReview:
+        """Read order-specific amendment facts and an optional masked card label."""
+        if not re.fullmatch(r"[A-Za-z0-9-]{1,100}", self.order_id):
+            raise ValueError("Expected a valid order identifier.")
+        response = await self._api.send_request(
+            endpoint="get_order",
+            ORDER_ID=self.order_id,
+        )
+        if not isinstance(response, dict):
+            raise TypeError("Order response was not a JSON object.")
+        review = OrderReview.from_dict(response, expected_id=self.order_id)
+        if review.is_cutoff is True or (
+            review.cutoff_time is not None
+            and review.is_cutoff is not None
+            and review.is_in_amend_mode is not None
+        ):
+            return review
+        # The status service can refer to a different order on this account.
+        status = await self._api.send_request(endpoint="get_order_status")
+        if not isinstance(status, dict):
+            return review
+        try:
+            current = OrderReview.from_dict(status, expected_id=self.order_id)
+        except ValueError:
+            return review
+        return review.with_status(current)
 
     async def status(self) -> OrderStatus:
         """Fetch live status for this order."""
