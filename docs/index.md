@@ -11,7 +11,7 @@ basket management, favourites, orders, stores, and authentication.
 - Public catalogue access (search, product detail, nutrition) without login
 - Authenticated flows for basket, favourites, orders, and customer profile
 - Command-line interface via ``python -m pysainsburys``
-- Python 3.10+ with full type hints
+- Python 3.11+ with full type hints
 
 ## Quick links
 
