@@ -29,6 +29,12 @@ class ReviewTest(TestCase):
         self.assertNotIn("unwanted", str(asdict(result)))
         self.assertNotIn("1234", repr(result))
 
+    def test_identity_requires_a_string_or_integer(self) -> None:
+        malformed: tuple[object, ...] = (True, False, 1.5, {}, [])
+        for uid in malformed:
+            with self.subTest(uid=uid), self.assertRaises(ValueError):
+                OrderReview.from_dict({"order_id": uid}, expected_id=str(uid))
+
     def test_mask_validation(self) -> None:
         data = {"order_id": "1"}
         for masked in [1234, "1234", "****12345", "1111111111111111", "****1234\n"]:
@@ -89,6 +95,26 @@ class OrderReadTest(IsolatedAsyncioTestCase):
         api.send_request.return_value = []
         with self.assertRaises(TypeError):
             await OrderHandle(api, "1").review()
+
+    async def test_status_conflict_leaves_amendment_unknown(self) -> None:
+        for initial, status, expected in [
+            (True, False, None),
+            (False, True, None),
+            (True, True, True),
+            (False, False, False),
+            (None, True, True),
+            (False, None, False),
+            (None, None, None),
+        ]:
+            with self.subTest(initial=initial, status=status):
+                api = AsyncMock()
+                api.send_request.side_effect = [
+                    {"order_id": 1, "is_in_amend_mode": initial},
+                    {"order_uid": "1", "is_in_amend_mode": status, "is_cutoff": True},
+                ]
+                result = await OrderHandle(api, "1").review()
+                self.assertIs(result.is_in_amend_mode, expected)
+                self.assertIs(result.is_cutoff, True)
 
     async def test_status_fallback_checks_identity(self) -> None:
         for uid, expected in [("1", False), ("2", None), (None, None)]:

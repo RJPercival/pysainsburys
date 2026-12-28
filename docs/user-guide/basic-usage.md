@@ -141,7 +141,9 @@ closed = review.cutoff_passed(now=datetime.now(UTC))
 
 A result of `None` means the deadline is uncertain. A result of `False` does
 not guarantee eligibility. `review.is_in_amend_mode` describes an existing
-session and may also be unknown. `review.card_label` is optional and comes only
+session. It stays unknown if the order and fallback status disagree or neither
+provides a boolean flag. Only string and integer identifiers can verify an order.
+`review.card_label` is optional and comes only
 from a masked card on that order. It cannot establish a preferred card, payment
 success or authority to charge.
 
