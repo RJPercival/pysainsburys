@@ -46,7 +46,16 @@ class OrderReview:
     def from_dict(cls, data: dict[str, Any], *, expected_id: str) -> OrderReview:
         """Project only the requested order. Keep missing or invalid flags unknown."""
         ids = [data[k] for k in ("order_uid", "order_id") if data.get(k) is not None]
-        if not expected_id or not ids or any(str(uid) != expected_id for uid in ids):
+        if (
+            not expected_id
+            or not ids
+            or any(
+                not isinstance(uid, str | int)
+                or isinstance(uid, bool)
+                or str(uid) != expected_id
+                for uid in ids
+            )
+        ):
             raise ValueError("The requested order could not be verified.")
         cutoff = data.get("is_cutoff")
         amending = data.get("is_in_amend_mode")
@@ -64,15 +73,19 @@ class OrderReview:
             raise ValueError("Order status mismatch.")
         deadlines = [t for t in (self.cutoff_time, current.cutoff_time) if t]
         cutoff = current.is_cutoff if current.is_cutoff is not None else self.is_cutoff
+        amending = self.is_in_amend_mode
+        if amending is None:
+            amending = current.is_in_amend_mode
+        elif (
+            current.is_in_amend_mode is not None
+            and current.is_in_amend_mode != amending
+        ):
+            amending = None
         return OrderReview(
             order_id=self.order_id,
             cutoff_time=min(deadlines, default=None),
             is_cutoff=True if self.is_cutoff else cutoff,
-            is_in_amend_mode=(
-                current.is_in_amend_mode
-                if current.is_in_amend_mode is not None
-                else self.is_in_amend_mode
-            ),
+            is_in_amend_mode=amending,
             card_label=self.card_label,
         )
 
