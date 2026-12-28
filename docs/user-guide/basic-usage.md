@@ -147,6 +147,13 @@ provides a boolean flag. Only string and integer identifiers can verify an order
 from a masked card on that order. It cannot establish a preferred card, payment
 success or authority to charge.
 
+`review.slot_window` returns a UTC start and end from a single response with
+explicit time zones and an end after the start. An incomplete window stays
+unknown. If the same order reports different starts or ends between reads,
+`review()` and `with_status()` raise `ValueError`. Refresh the order before
+using its deadline. Matching windows alone do not establish that the order
+contents are unchanged.
+
 ### Checkout and amendments
 
 A slot hold or a successful basket edit does not confirm an order. The client

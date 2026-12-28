@@ -64,6 +64,26 @@ class ReviewTest(TestCase):
         with self.assertRaises(ValueError):
             closed.cutoff_passed(now=NOW.replace(tzinfo=None))
 
+    def test_slot_window_requires_one_complete_observation(self) -> None:
+        start = {"order_uid": "1", "slot_start_time": "2026-12-27T20:00:00+01:00"}
+        partial = OrderReview.from_dict(start, expected_id="1")
+        end = {"order_uid": "1", "slot_end_time": "2026-12-27T20:00:00Z"}
+        other = OrderReview.from_dict(end, expected_id="1")
+        self.assertIsNone(partial.with_status(other).slot_window)
+        full = OrderReview.from_dict({**start, **end}, expected_id="1")
+        self.assertEqual(
+            partial.with_status(full).slot_window, (NOW, NOW.replace(hour=20))
+        )
+        for stamp in [
+            None,
+            "invalid",
+            "2026-12-27T20:00:00",
+            NOW.isoformat(),
+            "2026-12-27T18:00:00Z",
+        ]:
+            data = dict(start, slot_end_time=stamp)
+            self.assertIsNone(OrderReview.from_dict(data, expected_id="1").slot_window)
+
     def test_incomplete(self) -> None:
         for raw in [None, "false", 0]:
             data = {"order_id": "1", "is_cutoff": raw, "is_in_amend_mode": raw}
@@ -82,6 +102,26 @@ class OrderReadTest(IsolatedAsyncioTestCase):
         api.send_request.assert_awaited_once_with(
             endpoint="get_order", ORDER_ID="order-1"
         )
+
+    async def test_status_from_a_moved_slot_is_rejected(self) -> None:
+        for boundary in ("slot_start_time", "slot_end_time"):
+            api = AsyncMock()
+            api.send_request.side_effect = [
+                {
+                    "order_id": 1,
+                    "slot_start_time": NOW.isoformat(),
+                    "slot_end_time": "2026-12-27T20:00:00Z",
+                },
+                {
+                    "order_uid": "1",
+                    boundary: "2026-12-28T19:00:00Z",
+                    "is_cutoff": False,
+                    "cutoff_time": "2026-12-28T12:00:00Z",
+                },
+            ]
+            with self.assertRaisesRegex(ValueError, "slot changed"):
+                await OrderHandle(api, "1").review()
+            self.assertEqual(api.send_request.await_count, 2)
 
     async def test_bad_order(self) -> None:
         api = AsyncMock()
