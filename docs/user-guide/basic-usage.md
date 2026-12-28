@@ -147,6 +147,28 @@ provides a boolean flag. Only string and integer identifiers can verify an order
 from a masked card on that order. It cannot establish a preferred card, payment
 success or authority to charge.
 
+### Checkout and amendments
+
+A slot hold or a successful basket edit does not confirm an order. The client
+reads orders but has no operation to place one, start or discard an amendment,
+or submit changes. Hand these steps to the shopper at Sainsbury’s.
+
+- **New order.** In [checkout](https://help.sainsburys.co.uk/help/ordering/place_order),
+  review the slot, trolley, substitutions and card details. Complete checkout
+  and check the [confirmation email](https://help.sainsburys.co.uk/help/ordering/order-is-complete).
+  Sainsbury’s normally [takes payment on delivery day](https://help.sainsburys.co.uk/help/prices-payment/grocery-payment).
+- **Existing order.** Open the intended scheduled order in **My orders**.
+  If [Change order](https://help.sainsburys.co.uk/help/delivery-collection/order_amend)
+  is available, confirm the change, edit the order, check out again and select
+  **Update order** before the deadline. Same-day and preparation-time rules
+  can differ. Use the deadline for that order.
+
+The guides describe the shopper journey. They do not establish how to bind
+a basket to an amendment, handle a card challenge or identify a committed
+revision after a timeout. If the outcome is unclear, check the specific order
+and its contents at Sainsbury’s before retrying. An existing order ID alone
+cannot show whether edits were saved.
+
 ## Stores
 
 ```python
