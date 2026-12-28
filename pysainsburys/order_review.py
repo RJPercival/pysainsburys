@@ -22,7 +22,7 @@ def _card_label(payment: object) -> str | None:
     return f"{network if network in known else 'Card'} ending {match[1]}"
 
 
-def _deadline(value: object) -> datetime | None:
+def _timestamp(value: object) -> datetime | None:
     if not isinstance(value, str):
         return None
     try:
@@ -41,6 +41,15 @@ class OrderReview:
     is_cutoff: bool | None
     is_in_amend_mode: bool | None
     card_label: str | None = field(repr=False)
+
+    slot_start_time: datetime | None = None
+    slot_end_time: datetime | None = None
+
+    @property
+    def slot_window(self) -> tuple[datetime, datetime] | None:
+        """Return one complete, increasing slot in UTC, never a guessed window."""
+        start, end = self.slot_start_time, self.slot_end_time
+        return (start, end) if start and end and start < end else None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any], *, expected_id: str) -> OrderReview:
@@ -61,16 +70,29 @@ class OrderReview:
         amending = data.get("is_in_amend_mode")
         return cls(
             order_id=expected_id,
-            cutoff_time=_deadline(data.get("cutoff_time")),
+            cutoff_time=_timestamp(data.get("cutoff_time")),
             is_cutoff=cutoff if isinstance(cutoff, bool) else None,
             is_in_amend_mode=amending if isinstance(amending, bool) else None,
             card_label=_card_label(data.get("payment")),
+            slot_start_time=_timestamp(data.get("slot_start_time")),
+            slot_end_time=_timestamp(data.get("slot_end_time")),
         )
 
     def with_status(self, current: OrderReview) -> OrderReview:
         """Use the earlier deadline and never reopen a closed order."""
         if self.order_id != current.order_id:
             raise ValueError("Order status mismatch.")
+        # Even for the same order, a reschedule can change its deadline.
+        # Never combine amendment facts from visibly different revisions.
+        for first, second in (
+            (self.slot_start_time, current.slot_start_time),
+            (self.slot_end_time, current.slot_end_time),
+        ):
+            if first is not None and second is not None and first != second:
+                raise ValueError("Order slot changed between reads.")
+        # Keep both boundaries from one observation. Two partial responses
+        # cannot establish that a particular window was ever reserved.
+        source = current if current.slot_window and not self.slot_window else self
         deadlines = [t for t in (self.cutoff_time, current.cutoff_time) if t]
         cutoff = current.is_cutoff if current.is_cutoff is not None else self.is_cutoff
         amending = self.is_in_amend_mode
@@ -87,6 +109,8 @@ class OrderReview:
             is_cutoff=True if self.is_cutoff else cutoff,
             is_in_amend_mode=amending,
             card_label=self.card_label,
+            slot_start_time=source.slot_start_time,
+            slot_end_time=source.slot_end_time,
         )
 
     def cutoff_passed(self, *, now: datetime) -> bool | None:
